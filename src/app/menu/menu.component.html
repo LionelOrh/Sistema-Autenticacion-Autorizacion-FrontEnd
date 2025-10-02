@@ -11,8 +11,9 @@
                 <button class="close-btn" (click)="toggleMenu()" *ngIf="isMobile">
                     <i class="fas fa-times"></i>
                 </button>
-                <div class="container">
-                    <img class="imagen_menu" src="assets/login_img/Cibertec_logo_menu.png" alt="">
+                <div class="info-usuario">
+                    <img class="imagen_menu" src="assets/login_img/Cibertec_logo_menu.png" alt="" width="150"
+                        height="50">
                     <br>
                     <hr class="linea_1">
 
@@ -22,14 +23,17 @@
                     <h6 class="username">{{nombreUsuario}}</h6>
                     <hr class="linea_2">
                 </div>
+                <div class="menu-links">
+                    <a *ngFor="let item of gestionUsuario" routerLink="{{item.ruta}}">{{item.nombre}}</a>
+                </div>
             </div>
             <div class="menu-footer">
                 <div class="cerrar_sesion">
-                  <a class="logout-btn" *ngIf="isLogged" (click)="onLogOut()">
-                    <img src="assets/login_img/cerrar_sesion.png" alt=""> Cerrar sesión
-                  </a>
+                    <a class="logout-btn" (click)="onLogOut()">
+                        <img src="assets/login_img/cerrar_sesion.png" alt=""> Cerrar sesión
+                    </a>
                 </div>
-              </div>
+            </div>
         </nav>
     </div>
 </div>

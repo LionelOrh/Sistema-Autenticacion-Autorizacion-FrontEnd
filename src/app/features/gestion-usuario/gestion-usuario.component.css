@@ -1,0 +1,26 @@
+.gestion-usuario__container {
+    margin: 0;
+    padding: 20px;
+}
+.gestion-usuario__header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.gestion-usuario__filtros{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.filtro__nombre{
+    grid-column: span 2;
+}
+
+.filtro__rol{
+    grid-column: span 1;
+}
+
+.filtro__estado{
+    grid-column: span 1;
+}

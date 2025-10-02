@@ -9,16 +9,14 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [ AppMaterialModule, FormsModule, CommonModule],
+  imports: [AppMaterialModule, FormsModule, CommonModule, RouterLink],
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.css']
 })
 export class MenuComponent implements OnInit {
   isMenuOpen = true;
   isMobile = false;
-  isLogged = false;
-  opciones : Opcion[] = [];
-
+  gestionUsuario : Opcion[] = [];
   nombreUsuario = "";
 
   constructor(private tokenService: TokenService,private router: Router) {
@@ -29,20 +27,9 @@ export class MenuComponent implements OnInit {
     this.checkScreenSize(); 
     console.log("MenuComponent >>> ngOnInit >>> ");
 
-    this.opciones = this.tokenService.getOpciones().filter( x => x.tipo === 1);
-
-
-    console.log("MenuComponent >>> ngOnInit >>> " + this.tokenService.getToken());
-    if (this.tokenService.getToken()) {
-      console.log("MenuComponent >>> this.isLogged = true >>> ");
-      this.isLogged = true;
-      this.nombreUsuario = this.tokenService.getUserNameComplete()|| '{}';
-    } else {
-      console.log("MenuComponent >>> this.isLogged = false >>> ");
-      this.isLogged = false;
-      this.router.navigate(['/login']);
-    }
-    
+    // Solo obtener datos del usuario, sin validar token
+    this.gestionUsuario = this.tokenService.getOpciones().filter(x => x.tipo === 1);
+    this.nombreUsuario = this.tokenService.getUserNameComplete() || '';
   }
 
   @HostListener('window:resize', [])
@@ -59,7 +46,8 @@ export class MenuComponent implements OnInit {
 
   onLogOut(): void {
     this.tokenService.logOut();
-    window.location.reload();
+    // Redirigir a login después del logout
+    this.router.navigate(['/login']);
   }
 
   toggleMenu() {
