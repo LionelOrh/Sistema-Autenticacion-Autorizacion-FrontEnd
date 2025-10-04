@@ -1,29 +1,259 @@
 <section class="gestion-usuario__container">
+    <p-toast></p-toast>
+    <p-confirmDialog #cd [style]="{width: '30vw'}"></p-confirmDialog>
     <div class="gestion-usuario__header">
         <div>
             <h1>Gestión de Usuarios</h1>
             <p>Aquí puedes gestionar los usuarios de la aplicación.</p>
         </div>
-        <button>Agregar Usuario</button>
+        <button (click)="abrirModal('Agregar Usuario')">Agregar Usuario</button>
     </div>
     <section>
         <h2>Listado de Usuarios</h2>
         <div class="gestion-usuario__filtros">
-            <input type="text" placeholder="Buscar usuario..." class="filtro__nombre" />
-            <select name="" id="" class="filtro__rol">
-                <option value="">Filtrar por rol</option>
-                <option value="admin">Administrador</option>
-                <option value="user">Usuario</option>
-                <option value="guest">Invitado</option>
-            </select>
-            <select name="" id="" class="filtro__estado">
-                <option value="">Filtrar por estado</option>
-                <option value="active">Activo</option>
-                <option value="inactive">Inactivo</option>
-            </select>
+            <input type="text" pInputText [(ngModel)]="value" placeholder="Buscar usuario..." class="filtro__nombre"
+                (ngModelChange)="onFiltroChange()" />
+            <p-select [options]="roles" [(ngModel)]="selectedRol" optionLabel="nombre" [placeholder]="'Seleccionar rol'"
+                (onChange)="onRoleChange($event)" class="filtro__rol" />
+            <p-select [options]="estado" [(ngModel)]="selectedEstado" optionLabel="label"
+                [placeholder]="'Seleccionar estado'" (onChange)="onEstadoChange($event)" class="filtro__estado" />
         </div>
-        <div>
+        <div class="card">
+            <p-table [value]="usuarios" [paginator]="true" [rows]="5" [tableStyle]="{ 'min-width': '50rem' }"
+                [rowsPerPageOptions]="[5, 10, 20]">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width:25%">Usuario</th>
+                        <th style="width:10%">Documento</th>
+                        <th style="width:15%">Contacto</th>
+                        <th style="width:15%">Roles</th>
+                        <th style="width:10%">Estado</th>
+                        <th style="width:25%">Acciones</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-usuario>
+                    <tr>
+                        <td>{{ usuario.nombres }} {{ usuario.apellidos }}</td>
+                        <td>{{ usuario.numDoc }}</td>
+                        <td>{{ usuario.celular }}</td>
+                        <td>{{ usuario.rolesString }}</td>
+                        <td>{{ usuario.estado === 1 ? 'Activo' : 'Inactivo' }}</td>
+                        <td class="acciones">
+                            <button class="boton-acciones" (click)="abrirModal('Asignar Roles', usuario)">
+                                <img src="../../../assets/gestion_usuario/escudo.webp" alt="" class="icono" />
+                            </button>
+                            <button class="boton-acciones" (click)="abrirModal('Editar Usuario', usuario)">
+                                <img src="../../../assets/gestion_usuario/lapiz.webp" alt="" class="icono" />
+                            </button>
+                            <button class="boton-acciones" (click)="confirmarEliminarUsuario(usuario)">
+                                <img src="../../../assets/gestion_usuario/basura.webp" alt="" class="icono" />
+                            </button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
         </div>
     </section>
-
 </section>
+
+<!-- Modal con formulario -->
+<p-dialog [(visible)]="displayModal" [modal]="true" [header]="modalTitle" [closable]="true"
+    [style]="{ width: '70vw', maxWidth: '800px' }" (onHide)="cerrarModal()">
+    <ng-template pTemplate="content" class="p-fluid">
+        <form #usuarioFormRef="ngForm" class="usuario-form">
+            <!-- Grid de 2 columnas -->
+            <div class="form-grid">
+                <!-- Columna 1 -->
+                <div class="form-column">
+                    <!-- Nombres -->
+                    <p-floatLabel>
+                        <input pInputText id="nombres" name="nombres" [(ngModel)]="usuarioForm.nombres"
+                            #nombres="ngModel"
+                            [invalid]="nombres.invalid && (nombres.touched || usuarioFormRef.submitted)" required
+                            autocomplete="off" />
+                        <label for="nombres">Nombres *</label>
+                    </p-floatLabel>
+                    @if (nombres.invalid && (nombres.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        Los nombres son requeridos.
+                    </p-message>
+                    }
+
+                    <!-- Usuario de Acceso -->
+                    <p-floatLabel>
+                        <input pInputText id="login" name="login" [(ngModel)]="usuarioForm.login" #login="ngModel"
+                            [invalid]="login.invalid && (login.touched || usuarioFormRef.submitted)" required
+                            autocomplete="off" />
+                        <label for="login">Usuario de Acceso *</label>
+                    </p-floatLabel>
+                    @if (login.invalid && (login.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        El usuario de acceso es requerido.
+                    </p-message>
+                    }
+
+                    <!-- Tipo de Documento -->
+                    <p-floatLabel>
+                        <p-select [options]="tiposDocumento" [(ngModel)]="selectedTipoDocumento" name="idTipoDoc"
+                            #tipoDoc="ngModel" optionLabel="descripcion"
+                            [invalid]="tipoDoc.invalid && (tipoDoc.touched || usuarioFormRef.submitted)" required
+                            [style]="{ width: '100%' }" (onChange)="onTipoDocumentoChange($event)" />
+                        <label for="idTipoDoc">Tipo de Documento *</label>
+                    </p-floatLabel>
+                    @if (tipoDoc.invalid && (tipoDoc.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        El tipo de documento es requerido.
+                    </p-message>
+                    }
+
+                    <!-- Celular -->
+                    <p-floatLabel>
+                        <input pInputText id="celular" name="celular" [(ngModel)]="usuarioForm.celular"
+                            #celular="ngModel"
+                            [invalid]="celular.invalid && (celular.touched || usuarioFormRef.submitted)" required
+                            autocomplete="off" />
+                        <label for="celular">Celular *</label>
+                    </p-floatLabel>
+                    @if (celular.invalid && (celular.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        El celular es requerido.
+                    </p-message>
+                    }
+
+                    <!-- Estado -->
+                    <div class="estado-container">
+                        <label for="estado" class="mr-3">Estado</label>
+                        <p-toggleSwitch [(ngModel)]="usuarioForm.estado" name="estado" />
+                    </div>
+                </div>
+
+                <!-- Columna 2 -->
+                <div class="form-column">
+                    <!-- Apellidos -->
+                    <p-floatLabel>
+                        <input pInputText id="apellidos" name="apellidos" [(ngModel)]="usuarioForm.apellidos"
+                            #apellidos="ngModel"
+                            [invalid]="apellidos.invalid && (apellidos.touched || usuarioFormRef.submitted)" required
+                            autocomplete="off" />
+                        <label for="apellidos">Apellidos *</label>
+                    </p-floatLabel>
+                    @if (apellidos.invalid && (apellidos.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        Los apellidos son requeridos.
+                    </p-message>
+                    }
+
+                    <!-- Correo Electrónico -->
+                    <p-floatLabel>
+                        <input pInputText type="email" id="correo" name="correo" [(ngModel)]="usuarioForm.correo"
+                            #correo="ngModel" [invalid]="correo.invalid && (correo.touched || usuarioFormRef.submitted)"
+                            required email autocomplete="off" />
+                        <label for="correo">Correo Electrónico *</label>
+                    </p-floatLabel>
+                    @if (correo.invalid && (correo.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        @if (correo.hasError('required')) {
+                        El correo electrónico es requerido.
+                        }
+                        @if (correo.hasError('email')) {
+                        Por favor ingrese un correo válido.
+                        }
+                    </p-message>
+                    }
+
+                    <!-- Número de Documento -->
+                    <p-floatLabel>
+                        <input pInputText id="numDoc" name="numDoc" [(ngModel)]="usuarioForm.numDoc" #numDoc="ngModel"
+                            [invalid]="numDoc.invalid && (numDoc.touched || usuarioFormRef.submitted)" required
+                            autocomplete="off" />
+                        <label for="numDoc">Número de Documento *</label>
+                    </p-floatLabel>
+                    @if (numDoc.invalid && (numDoc.touched || usuarioFormRef.submitted)) {
+                    <p-message severity="error" size="small" variant="simple">
+                        El número de documento es requerido.
+                    </p-message>
+                    }
+
+                    <!-- Contraseña -->
+                    <p-floatLabel>
+                        <input pInputText type="password" id="password" name="password"
+                            [(ngModel)]="usuarioForm.password" #password="ngModel"
+                            [invalid]="password.invalid && (password.touched || usuarioFormRef.submitted)"
+                            [required]="!modoEdicion" minlength="6" autocomplete="off" />
+                        <label for="password">{{ modoEdicion ? 'Contraseña (dejar vacío para no cambiar)' :
+                            'Contraseña*' }}</label>
+                    </p-floatLabel>
+                    @if (password.invalid && (password.touched || usuarioFormRef.submitted) && !modoEdicion) {
+                    <p-message severity="error" size="small" variant="simple">
+                        @if (password.hasError('required')) {
+                        La contraseña es requerida.
+                        }
+                        @if (password.hasError('minlength')) {
+                        La contraseña debe tener al menos 6 caracteres.
+                        }
+                    </p-message>
+                    }
+                </div>
+            </div>
+        </form>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="cerrarModal()"
+            [disabled]="guardando">
+        </button>
+        <button pButton type="submit" label="Guardar" icon="pi pi-check" class="p-button-primary" (click)="onSubmit()"
+            [disabled]="guardando" [loading]="guardando">
+            <span *ngIf="guardando">Enviando datos...</span>
+        </button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="rolesModal" [modal]="true" [header]="modalTitle" [closable]="true"
+    [style]="{ width: '70vw', maxWidth: '800px' }" (onHide)="cerrarModal()">
+    <ng-template pTemplate="content" class="p-fluid">
+        <div class="roles-container">
+
+            @if(usuarioSeleccionado) {
+            <h3>Asignar roles a: {{ usuarioSeleccionado.nombres }} {{ usuarioSeleccionado.apellidos }}</h3>
+            }
+
+            <!-- Contenedor de tarjetas de roles -->
+            @if (!cargandoRoles) {
+            <div class="roles-cards-container">
+                @for (rol of rolesConAsignacion; track rol.idRol) {
+                <div class="role-card">
+
+                    <div class="role-icon">
+                        <span>{{rol.nombre.charAt(0).toUpperCase()}}</span>
+                    </div>
+                    <div class="role-info">
+                        <h4>{{rol.nombre}}</h4>
+                        <span class="role-status">Estado: {{rol.estado === 1 ? 'Activo' : 'Inactivo'}}</span>
+                    </div>
+                    <div class="role-checkbox">
+                        <p-checkbox [(ngModel)]="rol.asignado" [binary]="true"/>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+
+            @if(!cargandoRoles && rolesConAsignacion.length === 0) {
+            <p class="info-text">Selecciona los roles que deseas asignar al usuario y haz clic en "Guardar".</p>
+            }
+
+        </div>
+    </ng-template>
+
+
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="cerrarModal()"
+            [disabled]="guardandoRoles">
+        </button>
+        <button pButton type="submit" label="Guardar" icon="pi pi-check" class="p-button-primary" (click)="guardarRolesAsignados()"
+            [disabled]="guardandoRoles" [loading]="guardandoRoles">
+            <span *ngIf="guardandoRoles">Enviando datos...</span>
+        </button>
+    </ng-template>
+</p-dialog>

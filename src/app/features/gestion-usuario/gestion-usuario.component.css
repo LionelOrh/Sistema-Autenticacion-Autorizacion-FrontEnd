@@ -20,7 +20,86 @@
 .filtro__rol{
     grid-column: span 1;
 }
+.p-fluid{
+    padding-top: 2rem;
+}
 
 .filtro__estado{
     grid-column: span 1;
+}
+.acciones{
+    display: flex;
+    align-items: center;
+}
+.boton-acciones{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    background-color: transparent;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+.icono{
+    width: 36px;
+}
+
+
+.usuario-form {
+    padding: 3rem 2rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-column p-floatlabel {
+    display: block;
+}
+.estado-container{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+input[pInputText] {
+    width: 100%;
+}
+
+/*Estilos para el modal de roles*/
+.roles-container {
+    padding: 2rem;
+}
+.roles-cards-container{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
+    margin-top: 1rem;
+}
+.role-card{
+    display: flex;
+    gap: 10px;
+    padding: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.role-icon{
+    width: 40px;
+    height: 40px;
+    background-color: rgb(29, 70, 70);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
 }
