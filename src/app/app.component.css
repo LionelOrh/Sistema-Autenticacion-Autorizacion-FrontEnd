@@ -1,17 +1,16 @@
 .layout{
   display: flex;
   height: 100vh;
+  overflow: hidden;
 }
 
 .menu {
-  width: 18%;
-  min-width: 250px;
-  background-color: #19495F;
+  flex: 0 0 280px;
+  background-color: aqua;
 }
 
-.content{
-  width: 82%;
-  padding: 0px 20px;
+.content{ 
+  flex: 8;
   overflow-y: auto;
 }
 
@@ -23,6 +22,7 @@
   .menu{
     width: 100%;
     height: auto;
+    flex: none;
   }
   .content{
     width: 100%;

@@ -32,12 +32,19 @@ export class LoginComponent implements OnInit {
    }
 
   ngOnInit() {
+    // Si ya está logueado, redirigir a home
     if (this.tokenService.getToken()) {
-        this.isLogged = true;
-        this.isLoginFail = false;
-        this.roles = this.tokenService.getAuthorities();
-   }
-
+      console.log("LoginComponent: Usuario ya autenticado, redirigiendo a home");
+      this.router.navigate(['/home']);
+      return;
+    }
+    
+    this.loginUsuario = {
+      login: 'juana',
+      password: 'juana2025'
+    };
+    this.isLoginFail = false;
+    console.log("LoginComponent >>> ngOnInit >>> Formulario limpio");
   }
 
   onLogin(): void {
@@ -52,8 +59,7 @@ export class LoginComponent implements OnInit {
           this.tokenService.setOpciones(data.opciones);
 
           this.roles = data.authorities;
-          this.router.navigate(['/','home']);
-
+          
           console.log("onLogin() >> token >>> " +  this.tokenService.getToken());
           console.log("onLogin() >> setUserName >>> " +  this.tokenService.getUserName());
           console.log("onLogin() >> setUserNameComplete >>> " +  this.tokenService.getUserNameComplete());
@@ -64,22 +70,22 @@ export class LoginComponent implements OnInit {
             console.log(" >> onLogin() >> " +  obj.nombre ); 
           });
           console.log("onLogin() >> opciones >>> FIN >> " );
+
+          // Redirigir a home después del login exitoso
+          this.router.navigate(['/home']);
       },
       (err:any) => {
           this.isLogged = false;
           this.errMsj = err.message;
           console.log(err);
           if (err.status == 401){
-    
               Swal.fire({
                 icon: 'error',
                 title: 'Error',
                 text: "Usuario no Autorizado",
               })
-
           }
       }
     );
   }
-
 }
