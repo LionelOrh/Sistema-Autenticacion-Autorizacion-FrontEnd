@@ -4,4 +4,5 @@ export class Opcion {
     ruta?: string;
     estado?: number;
     tipo?: number;
+    icono?: string; // Añadido icono como propiedad opcional
 }

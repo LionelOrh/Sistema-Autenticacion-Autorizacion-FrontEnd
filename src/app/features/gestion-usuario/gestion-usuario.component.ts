@@ -34,7 +34,6 @@ import { ConfirmDialog } from "primeng/confirmdialog";
 })
 
 export class GestionUsuarioComponent implements OnInit {
-
     messageService = inject(MessageService);
     confirmationService = inject(ConfirmationService);
     @ViewChild('usuarioFormRef') usuarioFormRef!: NgForm;
@@ -55,7 +54,7 @@ export class GestionUsuarioComponent implements OnInit {
     roles: Rol[] = [];
     selectedRol: Rol | null = null;
     estado = [
-        { label: 'Todos', value: -1 },
+        { label: 'Todos los estados', value: -1 },
         { label: 'Activo', value: 1 },
         { label: 'Inactivo', value: 0 }
     ];
@@ -65,7 +64,7 @@ export class GestionUsuarioComponent implements OnInit {
     tiposDocumento: TipoDocumento[] = [];
     selectedTipoDocumento: TipoDocumento | null = null;
 
-    displayModal: boolean = false;
+     displayModal: boolean = false;
     rolesModal: boolean = false;
     modalTitle: string = '';
     modoEdicion: boolean = false;
@@ -81,6 +80,11 @@ export class GestionUsuarioComponent implements OnInit {
     usuarioForm = this.inicializarFormulario();
 
     cargandoRoles: boolean = false;
+
+    // Nueva propiedad para el término de búsqueda
+    rolSearchTerm: string = '';
+    // Propiedad para los roles filtrados
+    rolesConAsignacionFiltrados: RolConAsignacion[] = [];
 
     constructor(private utilService: UtilService,
         private usuarioService: UsuarioService
@@ -211,6 +215,7 @@ export class GestionUsuarioComponent implements OnInit {
     // Método para cargar los roles para el modal
     cargarRolesYAsignaciones(idUsuario: number): void {
         this.cargandoRoles = true;
+        this.rolSearchTerm = ''; // Reiniciar búsqueda
 
         // Primero cargamos todos los roles disponibles
         this.utilService.listarRoles()
@@ -224,6 +229,9 @@ export class GestionUsuarioComponent implements OnInit {
                             asignado: false // Por defecto ninguno está asignado
                         }));
 
+                    // Inicializar los roles filtrados
+                    this.rolesConAsignacionFiltrados = [...this.rolesConAsignacion];
+
                     // Ahora cargamos los roles asignados al usuario
                     this.cargarRolesAsignadosAlUsuario(idUsuario);
                 },
@@ -234,31 +242,62 @@ export class GestionUsuarioComponent implements OnInit {
                 }
             });
     }
-    // Método para cargar los IDs de roles asignados al usuario
-    cargarRolesAsignadosAlUsuario(idUsuario: number): void {
-        this.usuarioService.obtenerRolesUsuarioIds(idUsuario)
-            .pipe(finalize(() => this.cargandoRoles = false))
-            .subscribe({
-                next: (idsRoles: number[]) => {
-                    console.log('IDs de roles asignados:', idsRoles);
-                    this.rolesUsuarioIds = idsRoles;
+    // Método para filtrar los roles según el término de búsqueda
+    filtrarRoles(): void {
+        if (!this.rolSearchTerm.trim()) {
+            this.rolesConAsignacionFiltrados = [...this.rolesConAsignacion];
+            return;
+        }
 
-                    // Marcar como asignados los roles que el usuario ya tiene
-                    this.rolesConAsignacion.forEach(rol => {
-                        rol.asignado = this.rolesUsuarioIds.includes(rol.idRol);
-                    });
-                },
-                error: (err) => {
-                    console.error('Error al cargar roles asignados:', err);
-                    this.mostrarMensaje('error', 'Error', 'No se pudieron cargar los roles asignados');
-                }
-            });
+        const searchTerm = this.rolSearchTerm.toLowerCase();
+        this.rolesConAsignacionFiltrados = this.rolesConAsignacion.filter(rol => 
+            rol.nombre.toLowerCase().includes(searchTerm)
+        );
     }
 
-    // Método para alternar la selección de un rol
-    toggleRolAsignado(rol: RolConAsignacion): void {
-        rol.asignado = !rol.asignado;
+    // Método para obtener un ícono según el nombre del rol
+    getRoleIcon(roleName: string): string {
+        const roleIconMap: {[key: string]: string} = {
+            'ADMIN': 'fa-user-cog',
+            'ADMINISTRADOR': 'fa-user-cog',
+            'USER': 'fa-user',
+            'USUARIO': 'fa-user',
+            'MODERATOR': 'fa-user-shield',
+            'MODERADOR': 'fa-user-shield',
+            'EDITOR': 'fa-edit',
+            'VIEWER': 'fa-eye',
+            'SUPERVISOR': 'fa-user-tie'
+        };
+
+        // Buscar coincidencia parcial
+        for (const [key, icon] of Object.entries(roleIconMap)) {
+            if (roleName.toUpperCase().includes(key)) {
+                return icon;
+            }
+        }
+        
+        return 'fa-user-tag'; // Icono por defecto
+    }
+
+    // Método para reaccionar al cambio de selección de roles
+    onRoleSelectionChange(rol: RolConAsignacion): void {
         console.log(`Rol ${rol.nombre} ${rol.asignado ? 'seleccionado' : 'deseleccionado'}`);
+        // Aquí podrías implementar lógica adicional si es necesario
+    }
+
+    // Método para deseleccionar un rol desde la etiqueta
+    deselectRole(rol: RolConAsignacion): void {
+        rol.asignado = false;
+    }
+
+    // Método para obtener la cantidad de roles seleccionados
+    getSelectedRolesCount(): number {
+        return this.rolesConAsignacion.filter(rol => rol.asignado).length;
+    }
+
+    // Método para obtener los roles seleccionados
+    getSelectedRoles(): RolConAsignacion[] {
+        return this.rolesConAsignacion.filter(rol => rol.asignado);
     }
 
     guardarRolesAsignados(): void {
@@ -314,7 +353,7 @@ export class GestionUsuarioComponent implements OnInit {
             .subscribe({
                 next: (data: Rol[]) => {
                     //todos los roles
-                    this.roles = [{ idRol: -1, nombre: 'Todos', estado: 1 }, ...data];
+                    this.roles = [{ idRol: -1, nombre: 'Todos los roles', estado: 1 }, ...data];
                     this.selectedRol = this.roles[0];
                     this.cargarUsuarios();
                 },
@@ -568,5 +607,28 @@ export class GestionUsuarioComponent implements OnInit {
             });
     }
 
+    // Método para cargar los IDs de roles asignados al usuario
+    cargarRolesAsignadosAlUsuario(idUsuario: number): void {
+        this.usuarioService.obtenerRolesUsuarioIds(idUsuario)
+            .pipe(finalize(() => this.cargandoRoles = false))
+            .subscribe({
+                next: (idsRoles: number[]) => {
+                    console.log('IDs de roles asignados:', idsRoles);
+                    this.rolesUsuarioIds = idsRoles;
+
+                    // Marcar como asignados los roles que el usuario ya tiene
+                    this.rolesConAsignacion.forEach(rol => {
+                        rol.asignado = this.rolesUsuarioIds.includes(rol.idRol);
+                    });
+                    
+                    // Actualizar también los roles filtrados para mantener la coherencia
+                    this.rolesConAsignacionFiltrados = [...this.rolesConAsignacion];
+                },
+                error: (err) => {
+                    console.error('Error al cargar roles asignados:', err);
+                    this.mostrarMensaje('error', 'Error', 'No se pudieron cargar los roles asignados');
+                }
+            });
+    }
 
 }
